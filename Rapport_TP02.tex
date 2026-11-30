@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[import,main]{french}
+\usepackage{lmodern,amsmath,booktabs,array,geometry,microtype,titlesec,graphicx,hyperref}
+\geometry{margin=1.8cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{\underline}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\hypersetup{hidelinks}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Méthodes numériques 2 -- TP2 : Euler, Heun et RK4}\\[3pt]
+30 novembre 2026
+\end{center}
+
+\hspace*{8mm}%
+\begin{minipage}{0.85\linewidth}
+{\large\bfseries Groupe~: 11}\par\vspace{2mm}
+{\renewcommand{\arraystretch}{1.2}%
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Nom et prénoms} & \textbf{N° de badge}\\
+\hline
+Ali Abdraman Djiddo & 20240850\\
+\hline
+Kiari Goni CHETIMA Ibrahim & 20240855\\
+\hline
+SALISSOU KACHE DAOUDA Ibrahim & 20240862\\
+\hline
+\end{tabular}}
+\end{minipage}
+
+\section*{Contrôles (Q1 et Q2)}
+\textbf{Q1.} Un pas pour $y'=-2y$, $y_0=1$, $h=0{,}1$. La valeur exacte est $e^{-0{,}2}\approx0{,}8187$.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Euler : $k_1=-2$, donc $y_1=1-0{,}2=0{,}8$. 1 évaluation.
+\item Heun : $k_1=-2$, $k_2=-1{,}6$, donc $y_1=1+0{,}05\times(-3{,}6)=0{,}82$. 2 évaluations.
+\item RK4 : $k_1=-2$, $k_2=-1{,}8$, $k_3=-1{,}82$, $k_4=-1{,}636$, donc $y_1\approx0{,}81873$. 4 évaluations.
+\end{itemize}
+RK4 est le plus proche de la valeur exacte, puis Heun, puis Euler. Le programme donne les mêmes valeurs.
+
+\textbf{Q2.} Pour $y'=1$, $y(0)=2$, $N=10$ : les trois méthodes retrouvent $2+t$ (écart plus petit que $10^{-12}$).
+On a $t_0=0$, $t_N=1$, 11 valeurs et des coûts de 10, 20 et 40.
+Pour $y'=t$ avec $h=0{,}2$ : Euler donne 0, Heun et RK4 donnent 0,02. C'est bien ce qui est attendu.
+
+\section*{Convergence et coût (Q3, Q4, Q5)}
+On prend $y'=-15y$, $y(0)=1$ sur $[0,1]$. La solution exacte est $e^{-15t}$ : si on la dérive on trouve
+$-15e^{-15t}$, et en $t=0$ elle vaut 1.
+
+\textbf{Q3.} $E_N$ est la plus grande erreur aux nœuds et $p$ est l'ordre calculé entre une ligne et la suivante.
+\begin{center}
+\small
+\begin{tabular}{rr|cc|cc|cc}
+\toprule
+& & \multicolumn{2}{c|}{Euler} & \multicolumn{2}{c|}{Heun} & \multicolumn{2}{c}{RK4}\\
+$N$ & $h$ & $E_N$ & $p$ & $E_N$ & $p$ & $E_N$ & $p$\\\midrule
+5 & 0,2 & 32 & non interpr. & 97,7 & non interpr. & 4,9 & non interpr.\\
+10 & 0,1 & 0,72 & 1,7 & 0,40 & 2,8 & 0,050 & 4,8\\
+20 & 0,05 & 0,22 & 1,4 & 0,059 & 2,4 & 0,0018 & 4,4\\
+40 & 0,025 & 0,082 & 1,1 & 0,012 & 2,2 & $8{,}2\cdot10^{-5}$ & 4,2\\
+80 & 0,0125 & 0,038 & -- & 0,0025 & -- & $4{,}4\cdot10^{-6}$ & --\\\bottomrule
+\end{tabular}
+\end{center}
+Le coût est $N$ pour Euler, $2N$ pour Heun et $4N$ pour RK4 (tout est dans \texttt{TP2\_convergence.csv}).
+Pour $N=5$ les trois calculs sont instables (voir Q6), donc le $p$ trouvé ne veut rien dire.
+Pour $N=80$ il n'y a pas de ligne suivante, donc pas de $p$.
+
+\textbf{Q4.} Sur la figure 1, les croix noires sont les calculs instables.
+Quand $h$ devient petit, $p$ se rapproche de 1 pour Euler, 2 pour Heun et 4 pour RK4.
+C'est ce qu'on attendait. On n'a pas eu besoin d'ajouter $N=160$.
+
+\begin{center}
+\includegraphics[width=0.6\textwidth]{TP2_fig1_convergence.png}\\
+\small Figure 1 -- Erreur maximale en fonction du pas (échelle log).
+\end{center}
+
+\textbf{Q5.} Avec le même nombre d'évaluations (400) :
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Calcul & Évaluations & Erreur maximale\\\midrule
+Euler, 400 pas & 400 & 0,007\\
+Heun, 200 pas & 400 & 0,0004\\
+RK4, 100 pas & 400 & 0,000002\\\bottomrule
+\end{tabular}
+\end{center}
+Ici, c'est RK4 le plus précis. Si on regarde seulement le coût d'un pas, RK4 a l'air plus cher,
+mais il fait moins de pas et il est beaucoup plus précis. Par contre on ne peut pas dire que RK4 est toujours
+meilleur, car avec $h=0{,}2$ il est instable.
+
+\section*{Stabilité (Q6 et Q7)}
+\textbf{Q6.} Pour $y'=-15y$, on a $y_{n+1}=R(z)\,y_n$ avec $z=-15h$. On a calculé $R$ avant de faire les courbes.
+\begin{center}
+\small
+\begin{tabular}{cc|ccc}
+\toprule
+$h$ & $z$ & Euler & Heun & RK4\\\midrule
+0,2 & $-3$ & $R=-2$ : instable & $R=2{,}5$ : instable & $R=1{,}375$ : instable\\
+& & (le signe change) & & \\\midrule
+0,1 & $-1{,}5$ & $R=-0{,}5$ : stable & $R=0{,}625$ : stable & $R=0{,}27$ : stable\\
+& & (le signe change) & & \\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=0.82\textwidth]{TP2_fig2_stabilite.png}\\
+\small Figure 2 -- Trajectoires et solution exacte.
+\end{center}
+Les courbes sont d'accord avec le tableau. Avec $h=0{,}2$, on multiplie à chaque pas par un nombre
+plus grand que 1 (en valeur absolue), donc la valeur grandit alors que la vraie solution diminue.
+Donc même RK4 n'est pas stable pour n'importe quel pas. Et un calcul stable peut quand même
+avoir une grosse erreur : Euler avec $h=0{,}1$ a une erreur de 0,72.
+
+\textbf{Q7.} Euler sur $y'=-10y$ avec $h=0{,}25$ : $R=1-10\times0{,}25=-1{,}5$.
+À chaque pas le signe change et la valeur est multipliée par 1,5, donc c'est instable
+(on trouve $y(1)\approx5$ au lieu de presque 0). Il faut $h<0{,}2$.
+On propose $h=0{,}125$ : $R=-0{,}25$, donc c'est amorti. Le calcul le confirme, les valeurs diminuent.
+Mais l'erreur maximale est encore de 0,54. Donc enlever l'instabilité ne veut pas dire que le résultat est précis :
+pour être précis il faut aussi un pas plus petit.
+
+\section*{Application thermique (Q8, Q9, Q10)}
+\textbf{Q8.} $C_{\rm th}\theta'$ est en (J/K)$\times$(K/s) = W, comme $P$ et $H(\theta-\theta_a)$. Les unités sont bonnes.
+Équilibre : $\theta_\infty=20+100/10=30$\,°C. Constante de temps : $\tau=1000/10=100$\,s.
+La référence vaut 20\,°C en $t=0$ et vérifie l'équation quand on la remplace.
+
+\textbf{Q9.} Sur $[0,1000]$\,s avec $z=-Hh/C_{\rm th}$ (erreur maximale aux nœuds, en °C) :
+\begin{center}
+\small
+\begin{tabular}{rrr|cc|cc|cc}
+\toprule
+& & & \multicolumn{2}{c|}{Euler} & \multicolumn{2}{c|}{Heun} & \multicolumn{2}{c}{RK4}\\
+$N$ & $h$ (s) & $z$ & Erreur & Éval. & Erreur & Éval. & Erreur & Éval.\\\midrule
+100 & 10 & $-0{,}1$ & 0,19 & 100 & 0,007 & 200 & 0,000003 & 400\\
+10 & 100 & $-1$ & 3,7 & 10 & 1,3 & 20 & 0,071 & 40\\
+4 & 250 & $-2{,}5$ & 50,6 & 4 & 69,7 & 8 & 5,7 & 16\\\bottomrule
+\end{tabular}
+\end{center}
+Avec $h=250$\,s, Euler ($R=-1{,}5$) et Heun ($R=1{,}625$) sont instables. RK4 ($R=0{,}65$) est stable mais pas précis.
+Les calculs qui ont une erreur de 0,1\,°C ou moins sont : Heun avec 100 pas, RK4 avec 100 pas et RK4 avec 10 pas.
+Celui qui coûte le moins est \textbf{RK4 avec $h=100$\,s} (40 évaluations, erreur 0,071\,°C). C'est notre choix.
+Mais cette erreur est seulement vérifiée aux nœuds, pas entre les nœuds.
+
+\textbf{Q10.} Écarts par rapport à $H=10$\,W/K (en °C) :
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+$H$ & $t=0$ s & $t=100$ s & $t=500$ s & $t=1000$ s & Maximum\\\midrule
+8 W/K & 0 & $+0{,}56$ & $+2{,}34$ & $+2{,}50$ & 2,50\\
+12 W/K & 0 & $-0{,}50$ & $-1{,}62$ & $-1{,}67$ & 1,67\\\bottomrule
+\end{tabular}
+\end{center}
+Ces écarts sont beaucoup plus grands que l'erreur de notre calcul (0,071\,°C).
+Mais ce ne sont pas les mêmes temps : l'erreur numérique est prise aux nœuds (tous les 100\,s),
+les écarts sont pris à 0, 100, 500 et 1000\,s. C'est une sensibilité au paramètre $H$, pas une incertitude mesurée.
+Diminuer $h$ ne corrige pas une mauvaise valeur de $H$. Le modèle suppose aussi que la température est la même
+partout dans l'équipement et que $P$, $H$ et $\theta_a$ ne changent pas. Si ce n'est pas vrai, le résultat sera faux
+même avec un petit pas.
+
+\section*{Décision}
+On choisit RK4 avec un pas de 100\,s : erreur de 0,071\,°C aux nœuds pour 40 évaluations.
+La température passe de 20\,°C à environ 30\,°C. Ce qui compte le plus ici, c'est la valeur de $H$, plus que la méthode.
+
+\section*{Reproductibilité}
+Lien du dépôt GitHub~: \url{https://github.com/kiariibrahim3-collab/TP2_EDO_S4_G11}
+
+Lien du commit final~: \url{https://github.com/kiariibrahim3-collab/TP2_EDO_S4_G11/commit/A_COMPLETER}
+
+Version Scilab : 2024.0.0. Relance : \texttt{exec("TP\_02\_Application\_Etudiant.sce",-1)}. Le ZIP déposé correspond au commit final.
+
+\section*{Contributions et aide extérieure}
+Ali : programmation de Heun et RK4. Kiari : dépôt GitHub, figures et CSV.
+Salissou : contrôles Q1/Q2 et vérification des calculs. Le rapport a été relu par les trois membres.
+Sources : sujet et kit du TP2. Nous avons utilisé une IA pour nous aider à écrire le code et le rapport \LaTeX{}.
+
+\end{document}
